@@ -1,17 +1,17 @@
 {
   "status": "ready",
   "menu": {
-    "date": "2026-12-01",
+    "date": "2026-12-02",
     "restaurant": "Mandarin House",
     "currency": "EUR",
     "source": {
       "pageId": "100063668642218",
-      "postId": "1810989061033365",
-      "postUrl": "https://www.facebook.com/permalink.php?story_fbid=1810989061033365&id=100063668642218",
-      "publishedAt": "2026-12-01T06:30:02.000Z",
-      "imageSha256": "1e391467f84a50f35aaeab4d5030941ca84a7a2c902332c83bf317029ca20c98"
+      "postId": "1812258294239775",
+      "postUrl": "https://www.facebook.com/permalink.php?story_fbid=1812258294239775&id=100063668642218",
+      "publishedAt": "2026-12-02T06:30:02.000Z",
+      "imageSha256": "ae715865f77d8250afac858f90f2aa1cc50e5e477a2c97fcab6ea7edfe4c5666"
     },
-    "importedAt": "2026-12-01T07:03:25.741Z",
+    "importedAt": "2026-12-02T07:08:10.221Z",
     "importMethod": "facebook",
     "validation": {
       "extractedBy": "gemini-3.6-flash",
@@ -24,14 +24,14 @@
         "name": "СУПИ",
         "items": [
           {
-            "id": "item-0fcacf796615",
-            "name": "Супа топчета",
+            "id": "item-daf19079f034",
+            "name": "Пилешка супа",
             "portion": "350 мл",
             "priceCents": 300
           },
           {
-            "id": "item-d39ba4442c0a",
-            "name": "Крем супа от червена леща",
+            "id": "item-dbe92dd53b5f",
+            "name": "Крем супа от печени чушки със сирене",
             "portion": "350 мл",
             "priceCents": 270
           },
@@ -48,64 +48,70 @@
         "name": "ОСНОВНИ",
         "items": [
           {
-            "id": "item-8539637aeb69",
-            "name": "Панирано пилешко филе с пармезан, с гарнитура",
+            "id": "item-a3fbe3a4c625",
+            "name": "Панирано пилешко филе със сусам, с гарнитура",
             "portion": "350 г",
             "priceCents": 510
           },
           {
-            "id": "item-bbec23573258",
-            "name": "Кюфтета от пуешко филе с моцарела и чушки /2бр/, с ½ пърленка, тирокафтери и гарнитура",
+            "id": "item-3765f2b73f77",
+            "name": "Гриловано пилешко филе, с гъби, бекон, кисели краставички и картофки, в хрупкава тортиля, с гарнитура",
+            "portion": "350 г",
+            "priceCents": 530
+          },
+          {
+            "id": "item-b6d6eb55b301",
+            "name": "Бьоф Строганов от свинско контра филе, с кисели краставички, бекон, сметанов сос и домати, с гарнитура",
+            "portion": "350 г",
+            "priceCents": 510
+          },
+          {
+            "id": "item-7430097403b1",
+            "name": "Сувлакита от шарено свинско 2бр на скара, с ½ пърленка, тирокафтери и гарнитура",
             "portion": "350 г",
             "priceCents": 610
           },
           {
-            "id": "item-caaaccc8f5ac",
-            "name": "Шпикован свински врат, с гарнитура",
-            "portion": "350 г",
-            "priceCents": 510
-          },
-          {
-            "id": "item-662f8740d41e",
-            "name": "Кавърма от свинска мръвка, с гарнитура",
-            "portion": "350 г",
-            "priceCents": 490
-          },
-          {
-            "id": "item-0a27bfe8c5d1",
-            "name": "Класическа Мусака",
+            "id": "item-45fee0b85957",
+            "name": "Шницел от мляно месо, с гарнитура",
             "portion": "350 г",
             "priceCents": 470
           },
           {
-            "id": "item-e58a3e29bb0f",
-            "name": "Лазаня Болонезе",
+            "id": "item-981bc94407f9",
+            "name": "Кюфтета по Чирпански",
             "portion": "350 г",
             "priceCents": 470
           },
           {
-            "id": "item-f236aadae8e2",
-            "name": "Картофени кюфтета, с млечен сос и гарнитура",
+            "id": "item-0ef5138639ed",
+            "name": "Пълнени чушки с яйца и сирене, с гарнитура",
             "portion": "350 г",
-            "priceCents": 440
+            "priceCents": 430
           },
           {
-            "id": "item-b39db693da74",
-            "name": "Леща яхния",
+            "id": "item-e87aee5c3646",
+            "name": "Пълнен батат с мус от сирена, с гарнитура",
             "portion": "350 г",
-            "priceCents": 410
+            "priceCents": 530
           },
           {
-            "id": "item-f1f1175f03d4",
-            "name": "Ориз с праз лук, маслини и домати на фурна",
+            "id": "item-412ab369fcc5",
+            "name": "Кисело зеле с ориз на фурна",
             "portion": "350 г",
-            "priceCents": 410
+            "priceCents": 430
           },
           {
-            "id": "item-6edb11f4dc7b",
-            "name": "Пържени филета от Хек, с гарнитура",
+            "id": "item-44c8451e4b79",
+            "name": "Удон нудли със зеленчуци и сусам по Азиатски",
             "portion": "350 г",
-            "priceCents": 720
+            "priceCents": 430
+          },
+          {
+            "id": "item-2316c4f4ce49",
+            "name": "Филе от лаврак на плоча, с гарнитура",
+            "portion": "350 г",
+            "priceCents": 880
           }
         ]
       },
@@ -198,8 +204,8 @@
         "name": "ДЕСЕРТ",
         "items": [
           {
-            "id": "item-fc75743d9851",
-            "name": "Торта Бискофф",
+            "id": "item-04e525c17946",
+            "name": "Еклерова торта с шоколадов мус",
             "priceCents": 310
           },
           {
@@ -218,14 +224,9 @@
             "priceCents": 205
           },
           {
-            "id": "item-a23aa7c89702",
-            "name": "Печена тиква с мед и орехи",
-            "priceCents": 210
-          },
-          {
-            "id": "item-9641b70f574f",
-            "name": "Тиква с крем карамел",
-            "priceCents": 230
+            "id": "item-a4b57f07decb",
+            "name": "Макарони на фурна",
+            "priceCents": 190
           }
         ]
       },
