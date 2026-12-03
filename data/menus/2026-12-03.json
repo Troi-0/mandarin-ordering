@@ -1,0 +1,327 @@
+{
+  "date": "2026-12-03",
+  "restaurant": "Mandarin House",
+  "currency": "EUR",
+  "source": {
+    "pageId": "100063668642218",
+    "postId": "1813543617444576",
+    "postUrl": "https://www.facebook.com/permalink.php?story_fbid=1813543617444576&id=100063668642218",
+    "publishedAt": "2026-12-03T06:45:47.000Z",
+    "imageSha256": "e958acd6d2169aa3ba202016afb4320ffc584a74093df216b99fbce8b8941a29"
+  },
+  "importedAt": "2026-12-03T07:29:30.346Z",
+  "importMethod": "facebook",
+  "validation": {
+    "extractedBy": "gemini-3.6-flash",
+    "verifiedBy": "gemini-3.6-flash:blind-transcription",
+    "uncertain": false
+  },
+  "categories": [
+    {
+      "id": "category-d9a40893b767",
+      "name": "СУПИ",
+      "items": [
+        {
+          "id": "item-10d63e8052df",
+          "name": "Борш със свинско и заквасена сметана",
+          "portion": "350 мл",
+          "priceCents": 300
+        },
+        {
+          "id": "item-b65d0ac91ed6",
+          "name": "Крем супа тиквички със сирене",
+          "portion": "350 мл",
+          "priceCents": 270
+        },
+        {
+          "id": "item-27bd3994ec83",
+          "name": "Таратор",
+          "portion": "350 мл",
+          "priceCents": 180
+        }
+      ]
+    },
+    {
+      "id": "category-9b49ec89c925",
+      "name": "ОСНОВНИ",
+      "items": [
+        {
+          "id": "item-fbe7609af877",
+          "name": "Панирано пилешко филе с корнфлейкс, с гарнитура",
+          "portion": "350 г",
+          "priceCents": 510
+        },
+        {
+          "id": "item-b09d540ac137",
+          "name": "Пиле Тай по азиатски, със зеленчуци, сладко чили и сусам гарнитура ориз",
+          "portion": "350 г",
+          "priceCents": 530
+        },
+        {
+          "id": "item-66989c2c9327",
+          "name": "Порция свински гирос, с ½ пърленка, тирокафтери и гарнитура",
+          "portion": "350 г",
+          "priceCents": 620
+        },
+        {
+          "id": "item-ad25c2746283",
+          "name": "Царски зелеви сарми, с кълцан свински врат и ориз",
+          "portion": "350 г",
+          "priceCents": 510
+        },
+        {
+          "id": "item-a639b19a9f32",
+          "name": "Агнешка дроб-сарма",
+          "portion": "350 г",
+          "priceCents": 480
+        },
+        {
+          "id": "item-5d6b83500eb7",
+          "name": "Талиатели Болонезе с пармезан",
+          "portion": "350 г",
+          "priceCents": 470
+        },
+        {
+          "id": "item-be01d35003fd",
+          "name": "Кашкавал пане, с гарнитура",
+          "portion": "350 г",
+          "priceCents": 510
+        },
+        {
+          "id": "item-d77555633bdd",
+          "name": "Поширани яйца, върху качамак със сирене",
+          "portion": "350 г",
+          "priceCents": 430
+        },
+        {
+          "id": "item-7b6b4040fde3",
+          "name": "Постна яхния от спанак с нахут",
+          "portion": "350 г",
+          "priceCents": 430
+        },
+        {
+          "id": "item-911fa50982ae",
+          "name": "Славянски ориз /постно/ /червени и зелени чушки, ориз и домати/",
+          "portion": "350 г",
+          "priceCents": 410
+        },
+        {
+          "id": "item-ec9da3a14a3b",
+          "name": "Филе от паламуд на скара, с гарнитура",
+          "portion": "350 г",
+          "priceCents": 780
+        }
+      ]
+    },
+    {
+      "id": "category-93e781090211",
+      "name": "СКАРА",
+      "items": [
+        {
+          "id": "item-305d84418e80",
+          "name": "Мариновани свински ребърца на скара",
+          "portion": "200 г",
+          "priceCents": 360
+        },
+        {
+          "id": "item-f616d12ef63e",
+          "name": "Кралски котлет с цяло ребро на скара",
+          "portion": "300 г",
+          "priceCents": 660
+        },
+        {
+          "id": "item-6df823c8aaff",
+          "name": "Пилешко филе на скара",
+          "portion": "130 г",
+          "priceCents": 330
+        },
+        {
+          "id": "item-727d5e7d3b97",
+          "name": "Пържола от пилешко бутче на скара",
+          "portion": "150 г",
+          "priceCents": 340
+        },
+        {
+          "id": "item-addc822868b7",
+          "name": "Шишче от пилешко филе със зеленчуци",
+          "portion": "100 г",
+          "priceCents": 190
+        },
+        {
+          "id": "item-f2baea0819ee",
+          "name": "Кюфте/Кебапче на скара",
+          "portion": "100 г",
+          "priceCents": 120
+        },
+        {
+          "id": "item-288472690313",
+          "name": "Домашен конски суджук на скара",
+          "portion": "200 г",
+          "priceCents": 470
+        }
+      ]
+    },
+    {
+      "id": "category-07157351ae13",
+      "name": "ГАРНИТУРИ",
+      "items": [
+        {
+          "id": "item-56d514c6508a",
+          "name": "Пържени уеджис картофки",
+          "portion": "100 г",
+          "priceCents": 92
+        },
+        {
+          "id": "item-279d47cf9f93",
+          "name": "Печени картофки на фурна",
+          "portion": "100 г",
+          "priceCents": 92
+        },
+        {
+          "id": "item-74e6f4dcd227",
+          "name": "Задушени зеленчуци",
+          "portion": "100 г",
+          "priceCents": 92
+        },
+        {
+          "id": "item-8e47887197f8",
+          "name": "Задушен ориз",
+          "portion": "100 г",
+          "priceCents": 92
+        },
+        {
+          "id": "item-22f10436a2bc",
+          "name": "Картофено пюре",
+          "portion": "100 г",
+          "priceCents": 92
+        }
+      ]
+    },
+    {
+      "id": "category-2069b35e18f8",
+      "name": "ДЕСЕРТ",
+      "items": [
+        {
+          "id": "item-66fe1dcf7e87",
+          "name": "Шоколадова торта „Сладък салам“",
+          "priceCents": 280
+        },
+        {
+          "id": "item-42a2892ed603",
+          "name": "Мляко с ориз и канела",
+          "priceCents": 190
+        },
+        {
+          "id": "item-b57a476e03d3",
+          "name": "Протейнов шоколадов мус",
+          "priceCents": 290
+        },
+        {
+          "id": "item-0d54f91b36c6",
+          "name": "Млечен пудинг с чиа и плодове",
+          "priceCents": 205
+        },
+        {
+          "id": "item-a4b57f07decb",
+          "name": "Макарони на фурна",
+          "priceCents": 190
+        },
+        {
+          "id": "item-36eb3e5d5aba",
+          "name": "Печена тиква с мед и орехи",
+          "priceCents": 210
+        }
+      ]
+    },
+    {
+      "id": "category-b8dbd6030c22",
+      "name": "САЛАТИ",
+      "items": [
+        {
+          "id": "item-aefc667c8370",
+          "name": "Шопска салата/единично опакована/",
+          "portion": "350 г",
+          "priceCents": 302
+        },
+        {
+          "id": "item-220bb5454a24",
+          "name": "Сурова домашна туршия",
+          "portion": "100 г",
+          "priceCents": 92
+        },
+        {
+          "id": "item-c02393635d80",
+          "name": "Домашна царска туршия с мед",
+          "portion": "100 г",
+          "priceCents": 92
+        },
+        {
+          "id": "item-0ca00b0e0e0e",
+          "name": "Салата от едър маслен боб",
+          "portion": "100 г",
+          "priceCents": 92
+        },
+        {
+          "id": "item-5efe0e74870e",
+          "name": "Салата витамина с цвекло и моркови",
+          "portion": "100 г",
+          "priceCents": 92
+        },
+        {
+          "id": "item-882fdf8b9fa9",
+          "name": "Салата табуле",
+          "portion": "100 г",
+          "priceCents": 92
+        },
+        {
+          "id": "item-1b2a2575aa1c",
+          "name": "Салата домати и краставици",
+          "portion": "100 г",
+          "priceCents": 92
+        },
+        {
+          "id": "item-044dde00a617",
+          "name": "Зелена салата с краставици и репички",
+          "portion": "100 г",
+          "priceCents": 92
+        },
+        {
+          "id": "item-d2a1244bc1dd",
+          "name": "Салата моркови със семена",
+          "portion": "100 г",
+          "priceCents": 92
+        },
+        {
+          "id": "item-2a08cf0f36ae",
+          "name": "Салата зеле и моркови",
+          "portion": "100 г",
+          "priceCents": 92
+        },
+        {
+          "id": "item-f29b629609a4",
+          "name": "Картофена салата",
+          "portion": "100 г",
+          "priceCents": 92
+        },
+        {
+          "id": "item-1ed16bbbf236",
+          "name": "Салата Тирокафтери",
+          "portion": "50 г",
+          "priceCents": 80
+        },
+        {
+          "id": "item-d42b15745fea",
+          "name": "Салата Дзадзики",
+          "portion": "50 г",
+          "priceCents": 80
+        },
+        {
+          "id": "item-1703efe9c1a7",
+          "name": "Домашна лютеничка",
+          "portion": "50 г",
+          "priceCents": 51
+        }
+      ]
+    }
+  ]
+}
