@@ -1,17 +1,17 @@
 {
   "status": "ready",
   "menu": {
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "restaurant": "Mandarin House",
     "currency": "EUR",
     "source": {
       "pageId": "100063668642218",
-      "postId": "1813543617444576",
-      "postUrl": "https://www.facebook.com/permalink.php?story_fbid=1813543617444576&id=100063668642218",
-      "publishedAt": "2026-12-03T06:45:47.000Z",
-      "imageSha256": "e958acd6d2169aa3ba202016afb4320ffc584a74093df216b99fbce8b8941a29"
+      "postId": "1814783243987280",
+      "postUrl": "https://www.facebook.com/permalink.php?story_fbid=1814783243987280&id=100063668642218",
+      "publishedAt": "2026-12-04T06:30:01.000Z",
+      "imageSha256": "80decb5758f6fb131a78fa4ba58afd9ef3516927877fcb7cf75bf74e71c91a3f"
     },
-    "importedAt": "2026-12-03T07:29:30.346Z",
+    "importedAt": "2026-12-04T07:07:17.899Z",
     "importMethod": "facebook",
     "validation": {
       "extractedBy": "gemini-3.6-flash",
@@ -24,14 +24,14 @@
         "name": "СУПИ",
         "items": [
           {
-            "id": "item-10d63e8052df",
-            "name": "Борш със свинско и заквасена сметана",
+            "id": "item-b68576242d29",
+            "name": "Агнешка дроб-чорба",
             "portion": "350 мл",
             "priceCents": 300
           },
           {
-            "id": "item-b65d0ac91ed6",
-            "name": "Крем супа тиквички със сирене",
+            "id": "item-7233ad3cde05",
+            "name": "Леща чорба",
             "portion": "350 мл",
             "priceCents": 270
           },
@@ -48,70 +48,58 @@
         "name": "ОСНОВНИ",
         "items": [
           {
-            "id": "item-fbe7609af877",
-            "name": "Панирано пилешко филе с корнфлейкс, с гарнитура",
-            "portion": "350 г",
-            "priceCents": 510
-          },
-          {
-            "id": "item-b09d540ac137",
-            "name": "Пиле Тай по азиатски, със зеленчуци, сладко чили и сусам гарнитура ориз",
+            "id": "item-cbf795c15da1",
+            "name": "Руло от мляно пилешко филе с чедър и пушено сирене, с гарнитура",
             "portion": "350 г",
             "priceCents": 530
           },
           {
-            "id": "item-66989c2c9327",
-            "name": "Порция свински гирос, с ½ пърленка, тирокафтери и гарнитура",
-            "portion": "350 г",
-            "priceCents": 620
-          },
-          {
-            "id": "item-ad25c2746283",
-            "name": "Царски зелеви сарми, с кълцан свински врат и ориз",
+            "id": "item-3ecb78de5f4e",
+            "name": "Късчета от пилешко филе с пушено сирене и сметанов сос, с гарнитура",
             "portion": "350 г",
             "priceCents": 510
           },
           {
-            "id": "item-a639b19a9f32",
-            "name": "Агнешка дроб-сарма",
+            "id": "item-93eac1ae7ad7",
+            "name": "Шницел по Виенски от свинско контра филе, с гарнитура",
+            "portion": "350 г",
+            "priceCents": 510
+          },
+          {
+            "id": "item-5ca7cec5a87e",
+            "name": "Бурито с мляно месо и зеленчуци, с гарнитура",
             "portion": "350 г",
             "priceCents": 480
           },
           {
-            "id": "item-5d6b83500eb7",
-            "name": "Талиатели Болонезе с пармезан",
+            "id": "item-ce7044c84a90",
+            "name": "Домашни пържени кюфтета /2бр/, с гарнитура",
             "portion": "350 г",
-            "priceCents": 470
+            "priceCents": 450
           },
           {
-            "id": "item-be01d35003fd",
-            "name": "Кашкавал пане, с гарнитура",
-            "portion": "350 г",
-            "priceCents": 510
-          },
-          {
-            "id": "item-d77555633bdd",
-            "name": "Поширани яйца, върху качамак със сирене",
+            "id": "item-0dc686391500",
+            "name": "Миш-Маш с печени чушки",
             "portion": "350 г",
             "priceCents": 430
           },
           {
-            "id": "item-7b6b4040fde3",
-            "name": "Постна яхния от спанак с нахут",
-            "portion": "350 г",
-            "priceCents": 430
-          },
-          {
-            "id": "item-911fa50982ae",
+            "id": "item-79e796f92263",
             "name": "Славянски ориз /постно/ /червени и зелени чушки, ориз и домати/",
             "portion": "350 г",
             "priceCents": 410
           },
           {
-            "id": "item-ec9da3a14a3b",
-            "name": "Филе от паламуд на скара, с гарнитура",
+            "id": "item-6198c4ed1424",
+            "name": "Боб яхния",
             "portion": "350 г",
-            "priceCents": 780
+            "priceCents": 410
+          },
+          {
+            "id": "item-946e9dc1afa8",
+            "name": "Филе от ципура на плоча, с гарнитура",
+            "portion": "350 г",
+            "priceCents": 870
           }
         ]
       },
@@ -204,9 +192,9 @@
         "name": "ДЕСЕРТ",
         "items": [
           {
-            "id": "item-66fe1dcf7e87",
-            "name": "Шоколадова торта „Сладък салам“",
-            "priceCents": 280
+            "id": "item-888750c0de01",
+            "name": "Домашна палачинка със сладко или шоколад",
+            "priceCents": 180
           },
           {
             "id": "item-42a2892ed603",
@@ -224,12 +212,7 @@
             "priceCents": 205
           },
           {
-            "id": "item-a4b57f07decb",
-            "name": "Макарони на фурна",
-            "priceCents": 190
-          },
-          {
-            "id": "item-36eb3e5d5aba",
+            "id": "item-a23aa7c89702",
             "name": "Печена тиква с мед и орехи",
             "priceCents": 210
           }
