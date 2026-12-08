@@ -1,20 +1,20 @@
 {
   "status": "ready",
   "menu": {
-    "date": "2026-12-07",
+    "date": "2026-12-08",
     "restaurant": "Mandarin House",
     "currency": "EUR",
     "source": {
       "pageId": "100063668642218",
-      "postId": "1818769720255299",
-      "postUrl": "https://www.facebook.com/permalink.php?story_fbid=1818769720255299&id=100063668642218",
-      "publishedAt": "2026-12-07T06:30:03.000Z",
-      "imageSha256": "627f1454812fdb32f5a94c0be49d2cf4b4dec7a8b5e5f92747c3e4c933587d8a"
+      "postId": "1820195496779388",
+      "postUrl": "https://www.facebook.com/permalink.php?story_fbid=1820195496779388&id=100063668642218",
+      "publishedAt": "2026-12-08T06:31:02.000Z",
+      "imageSha256": "728bbcd4c819dc10953cce8bec551905016c7f46908e00ff15e701868bf7c0ae"
     },
-    "importedAt": "2026-12-07T07:12:36.470Z",
+    "importedAt": "2026-12-08T07:02:19.841Z",
     "importMethod": "facebook",
     "validation": {
-      "extractedBy": "gemini-3.8-flash",
+      "extractedBy": "gemini-3.6-flash",
       "verifiedBy": "gemini-3.6-flash:blind-transcription",
       "uncertain": false
     },
@@ -24,14 +24,14 @@
         "name": "СУПИ",
         "items": [
           {
-            "id": "item-daf19079f034",
-            "name": "Пилешка супа",
+            "id": "item-1f4333eb4d73",
+            "name": "Рибена чорба",
             "portion": "350 мл",
             "priceCents": 300
           },
           {
-            "id": "item-50f63ff5beb3",
-            "name": "Крем супа от спанак",
+            "id": "item-eb028f6dd31a",
+            "name": "Крем супа от коприва",
             "portion": "350 мл",
             "priceCents": 270
           },
@@ -48,142 +48,69 @@
         "name": "ОСНОВНИ",
         "items": [
           {
-            "id": "item-aabdf0a7a149",
-            "name": "Пилешко бутче с ориз на фурна",
+            "id": "item-fac53409b657",
+            "name": "Пилешко филе с рокфор сос, с гарнитура",
             "portion": "350 г",
-            "priceCents": 490
+            "priceCents": 530
           },
           {
-            "id": "item-55ee9590fbc5",
-            "name": "Панирано пилешко филе Панко , с гарнитура",
+            "id": "item-70ff84bb78eb",
+            "name": "Панирано пилешко филе с пармезан , с гарнитура",
             "portion": "350 г",
             "priceCents": 510
           },
           {
-            "id": "item-5944301d219f",
-            "name": "Запечено свинско джоланче с картофено пюре",
+            "id": "item-ad8c49fd7782",
+            "name": "Свински мръвки с лук и гъби, с гарнитура",
             "portion": "350 г",
             "priceCents": 490
           },
           {
-            "id": "item-d12a549d8649",
-            "name": "Печен свински врат с гъбен сос, с гарнитура",
+            "id": "item-597e44249024",
+            "name": "Мераклийско гювече, с три вида наденички, свинско, картофки, моцарела и яйце",
             "portion": "350 г",
-            "priceCents": 520
+            "priceCents": 490
           },
           {
-            "id": "item-6e724844b63d",
-            "name": "Телешки кюфтета (блек ангас) на скара с ½ пърленка тирокафтери и гарнитура",
-            "portion": "350 г",
-            "priceCents": 610
-          },
-          {
-            "id": "item-c3bb2e587a5a",
-            "name": "Овчарски пай с мляно месо",
+            "id": "item-0a27bfe8c5d1",
+            "name": "Класическа Мусака",
             "portion": "350 г",
             "priceCents": 470
           },
           {
-            "id": "item-82192e893673",
-            "name": "Кюфтета от тиквички с моцарела, млечен сос и гарнитура",
+            "id": "item-be97b649e07f",
+            "name": "Кюфтета с бял сос, с гарнитура ориз",
+            "portion": "350 г",
+            "priceCents": 470
+          },
+          {
+            "id": "item-6728cb028b99",
+            "name": "Картофени кюфтета, млечен сос и гарнитура",
             "portion": "350 г",
             "priceCents": 440
           },
           {
-            "id": "item-7d9615b455cf",
-            "name": "Запеканка с броколи",
+            "id": "item-c7cabad6cbaa",
+            "name": "Грах яхния",
             "portion": "350 г",
-            "priceCents": 440
+            "priceCents": 410
           },
           {
-            "id": "item-2e654e495fa8",
-            "name": "Спанак с ориз и домати на фурна",
+            "id": "item-f95da3691f3c",
+            "name": "Ориз с горски гъби на фурна",
             "portion": "350 г",
             "priceCents": 420
           },
           {
-            "id": "item-72eb1f5a37d6",
-            "name": "Постни лозови сарми",
-            "portion": "350 г",
-            "priceCents": 430
-          },
-          {
-            "id": "item-80c8e4d54ad6",
-            "name": "Филе от сьомга с билки,с гарнитура",
-            "portion": "1 бр.",
-            "priceCents": 870
+            "id": "item-0be577a53f63",
+            "name": "Ципура на скара /цяла, с гарнитура",
+            "portion": "400 г",
+            "priceCents": 860
           }
         ]
       },
       {
-        "id": "category-d829bc935f55",
-        "name": "ДЕСЕРТ",
-        "items": [
-          {
-            "id": "item-b695501b06da",
-            "name": "Макарони на фурна",
-            "priceCents": 190
-          },
-          {
-            "id": "item-42a2892ed603",
-            "name": "Мляко с ориз и канела",
-            "priceCents": 190
-          },
-          {
-            "id": "item-b57a476e03d3",
-            "name": "Протейнов шоколадов мус",
-            "priceCents": 290
-          },
-          {
-            "id": "item-0d54f91b36c6",
-            "name": "Млечен пудинг с чиа и плодове",
-            "priceCents": 205
-          },
-          {
-            "id": "item-a23aa7c89702",
-            "name": "Печена тиква с мед и орехи",
-            "priceCents": 210
-          }
-        ]
-      },
-      {
-        "id": "category-07157351ae13",
-        "name": "ГАРНИТУРИ",
-        "items": [
-          {
-            "id": "item-56d514c6508a",
-            "name": "Пържени уеджис картофки",
-            "portion": "100 г",
-            "priceCents": 92
-          },
-          {
-            "id": "item-279d47cf9f93",
-            "name": "Печени картофки на фурна",
-            "portion": "100 г",
-            "priceCents": 92
-          },
-          {
-            "id": "item-74e6f4dcd227",
-            "name": "Задушени зеленчуци",
-            "portion": "100 г",
-            "priceCents": 92
-          },
-          {
-            "id": "item-8e47887197f8",
-            "name": "Задушен ориз",
-            "portion": "100 г",
-            "priceCents": 92
-          },
-          {
-            "id": "item-22f10436a2bc",
-            "name": "Картофено пюре",
-            "portion": "100 г",
-            "priceCents": 92
-          }
-        ]
-      },
-      {
-        "id": "category-e93cc5b12b70",
+        "id": "category-93e781090211",
         "name": "СКАРА",
         "items": [
           {
@@ -227,6 +154,73 @@
             "name": "Домашен конски суджук на скара",
             "portion": "200 г",
             "priceCents": 470
+          }
+        ]
+      },
+      {
+        "id": "category-07157351ae13",
+        "name": "ГАРНИТУРИ",
+        "items": [
+          {
+            "id": "item-56d514c6508a",
+            "name": "Пържени уеджис картофки",
+            "portion": "100 г",
+            "priceCents": 92
+          },
+          {
+            "id": "item-279d47cf9f93",
+            "name": "Печени картофки на фурна",
+            "portion": "100 г",
+            "priceCents": 92
+          },
+          {
+            "id": "item-74e6f4dcd227",
+            "name": "Задушени зеленчуци",
+            "portion": "100 г",
+            "priceCents": 92
+          },
+          {
+            "id": "item-8e47887197f8",
+            "name": "Задушен ориз",
+            "portion": "100 г",
+            "priceCents": 92
+          },
+          {
+            "id": "item-22f10436a2bc",
+            "name": "Картофено пюре",
+            "portion": "100 г",
+            "priceCents": 92
+          }
+        ]
+      },
+      {
+        "id": "category-2069b35e18f8",
+        "name": "ДЕСЕРТ",
+        "items": [
+          {
+            "id": "item-b1ccdd4f668c",
+            "name": "Тирамису в чашка",
+            "priceCents": 300
+          },
+          {
+            "id": "item-42a2892ed603",
+            "name": "Мляко с ориз и канела",
+            "priceCents": 190
+          },
+          {
+            "id": "item-b57a476e03d3",
+            "name": "Протейнов шоколадов мус",
+            "priceCents": 290
+          },
+          {
+            "id": "item-0d54f91b36c6",
+            "name": "Млечен пудинг с чиа и плодове",
+            "priceCents": 205
+          },
+          {
+            "id": "item-a23aa7c89702",
+            "name": "Печена тиква с мед и орехи",
+            "priceCents": 210
           }
         ]
       },
