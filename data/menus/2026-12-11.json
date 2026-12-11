@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-11",
+  "restaurant": "Mandarin House",
+  "currency": "EUR",
+  "source": {
+    "pageId": "100063668642218",
+    "postId": "1824180476380890",
+    "postUrl": "https://www.facebook.com/permalink.php?story_fbid=1824180476380890&id=100063668642218",
+    "publishedAt": "2026-12-11T06:30:02.000Z",
+    "imageSha256": "23eb94a992395c98aa6cf834146b9134c36806715ecaa812de8d1715c7cb5ae6"
+  },
+  "importedAt": "2026-12-11T06:39:23.578Z",
+  "importMethod": "facebook",
+  "validation": {
+    "extractedBy": "gemini-3.8-flash",
+    "verifiedBy": "gemini-3.8-flash:blind-transcription",
+    "uncertain": false
+  },
+  "categories": [
+    {
+      "id": "category-5e2228a9946e",
+      "name": "ПРЕДЯСТИЯ",
+      "items": [
+        {
+          "id": "item-5c453b7e9c9f",
+          "name": "Класическа сурова туршия",
+          "portion": "100 г",
+          "priceCents": 92
+        },
+        {
+          "id": "item-42a6898b9e6f",
+          "name": "Царска медена туршия",
+          "portion": "100 г",
+          "priceCents": 92
+        },
+        {
+          "id": "item-51b36606ca33",
+          "name": "Салата с маслен боб",
+          "portion": "100 г",
+          "priceCents": 92
+        }
+      ]
+    },
+    {
+      "id": "category-ae4b9f36154d",
+      "name": "ОСНОВНИ ЯСТИЯ",
+      "items": [
+        {
+          "id": "item-9ad4c32459cd",
+          "name": "Кисело зеле с ориз на фурна",
+          "portion": "350 г",
+          "priceCents": 410
+        },
+        {
+          "id": "item-aa7efca99067",
+          "name": "Сушени пълнени чушки с боб",
+          "portion": "350 г",
+          "priceCents": 490
+        },
+        {
+          "id": "item-eef7638e9cf0",
+          "name": "Постни лозови сармички",
+          "portion": "350 г",
+          "priceCents": 430
+        },
+        {
+          "id": "item-cc7d34189966",
+          "name": "Постни зелеви сарми",
+          "portion": "350 г",
+          "priceCents": 440
+        },
+        {
+          "id": "item-be48c1e19998",
+          "name": "Боб на фурна",
+          "portion": "350 г",
+          "priceCents": 410
+        },
+        {
+          "id": "item-a7f4f125ad7f",
+          "name": "Зелникът на Баба",
+          "portion": "350 г",
+          "priceCents": 250
+        },
+        {
+          "id": "item-5815c7eba8a4",
+          "name": "Содена питка с паричка",
+          "portion": "1 кг",
+          "priceCents": 700
+        }
+      ]
+    },
+    {
+      "id": "category-6b67a014a82d",
+      "name": "ДЕСЕРТИ",
+      "items": [
+        {
+          "id": "item-291f202174ba",
+          "name": "Печена тиква с мед и орехи",
+          "portion": "200 г",
+          "priceCents": 210
+        },
+        {
+          "id": "item-c0d8d63a10af",
+          "name": "Тиквеник",
+          "portion": "200 г",
+          "priceCents": 220
+        }
+      ]
+    }
+  ]
+}
