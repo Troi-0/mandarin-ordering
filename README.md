@@ -57,7 +57,16 @@ A failed check prevents artifact upload and skips the dependent deployment.
 
 ## Daily import
 
-- `npm run import:facebook` reads the latest public Page post with Playwright.
+- `npm run import:facebook` reads the latest eligible public Page photo with Playwright.
+  Explicit preorder, holiday and catering captions are filtered before downloading.
+  Both independent image readings must classify the photo as daily lunch and
+  transcribe an “Обедно меню” heading. A printed numeric date must match the
+  Sofia service date. A focused reading cannot override failed classification.
+  If both readings confidently identify a non-lunch post, the importer tries
+  the next eligible photo from that Sofia day, newest first. An ambiguous
+  reading stops the import for review. Manual images follow the same checks.
+  The December 9 and 11 Christmas Eve offers are retained in `data/excluded/`
+  outside the lunch archive.
 - A schedule-only Cloudflare Worker is the authoritative trigger. From Monday
   through Friday it checks the committed menu, active runs, and the exact Pages
   deployment every 15 minutes from 08:37 through 13:52 Sofia time, dispatching

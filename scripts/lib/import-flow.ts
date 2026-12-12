@@ -70,6 +70,8 @@ export function referenceTranscript(reference: Menu): ExtractedMenu {
   return {
     uncertain: false,
     uncertaintyNotes: [],
+    menuKind: 'daily-lunch',
+    heading: 'ОБЕДНО МЕНЮ',
     categories: reference.categories.map((category) => ({
       name: category.name,
       items: category.items.map((item) => ({
@@ -80,6 +82,18 @@ export function referenceTranscript(reference: Menu): ExtractedMenu {
       })),
     })),
   }
+}
+
+// Check the transcribed title independently of the model's classification.
+// The restaurant prints dates like "ОБЕДНО МЕНЮ 24.08.26г".
+export function isDailyLunch(transcript: ExtractedMenu, date: string): boolean {
+  if (transcript.menuKind !== 'daily-lunch') return false
+  const heading = transcript.heading.trim().replace(/\s+/gu, ' ').replace(/\s*([./-])\s*/gu, '$1')
+  const match = /^обедно меню(?:\s*[-–—:]?\s*(?:за )?(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})\s*г?\.?)?$/iu.exec(heading)
+  if (!match) return false
+  if (!match[1]) return true
+  const [, day, month, year] = match
+  return date === [year.length === 2 ? '20' + year : year, month.padStart(2, '0'), day.padStart(2, '0')].join('-')
 }
 
 export function createMenuImporter(options: MenuImporterOptions) {
@@ -186,12 +200,15 @@ export function createMenuImporter(options: MenuImporterOptions) {
     return true
   }
 
-  async function processImage(source: ProcessImageOptions): Promise<'published' | 'unchanged' | 'dry-run'> {
+  async function processImage(
+    source: ProcessImageOptions,
+    geminiSession = createProductionGeminiSession(),
+    hasAlternative = false,
+  ): Promise<'no-menu-post' | 'published' | 'unchanged' | 'dry-run'> {
     const expectedDate = source.benchmarkReference?.date ?? sofiaDate(now())
     if (source.date !== expectedDate) {
       throw new Error(`Fail-closed date check: source is ${source.date}, expected ${expectedDate}`)
     }
-    const geminiSession = createProductionGeminiSession()
     const extractionPass = await geminiSession.run((config) => extract(source.image, source.mimeType, config))
     const verificationPass = await geminiSession.run((config) => verify(source.image, source.mimeType, config))
     const extracted = extractionPass.value
@@ -199,6 +216,24 @@ export function createMenuImporter(options: MenuImporterOptions) {
     const models: ModelEvidence = {
       extraction: extractionPass.model,
       verification: verificationPass.model,
+    }
+    // Price consensus must never overrule a failed classification.
+    if (!isDailyLunch(extracted, source.date) || !isDailyLunch(verificationTranscript, source.date)) {
+      if (source.method === 'facebook' && (!options.dryRun || hasAlternative)
+        && extracted.menuKind === 'other' && verificationTranscript.menuKind === 'other'
+        && !transcriptionHasUncertainty(extracted) && !transcriptionHasUncertainty(verificationTranscript)) {
+        process.stdout.write('Both passes identified a non-lunch Facebook post. Skipping this photo.\n')
+        return 'no-menu-post'
+      }
+      await writeDraft(source, extracted, verificationTranscript, {
+        approved: false,
+        uncertain: true,
+        issues: [{
+          category: '', item: '', field: 'menuKind',
+          explanation: 'Both readings must identify an ordinary daily lunch with a matching title and date.',
+        }],
+      }, models)
+      throw new Error('Daily lunch classification failed. Saved for manual review.')
     }
     const initialVerification = compareTranscriptions(extracted, verificationTranscript)
     const benchmarkTranscript = source.benchmarkReference
@@ -221,7 +256,7 @@ export function createMenuImporter(options: MenuImporterOptions) {
         models.resolution = resolutionPass.model
         resolution = {
           transcript,
-          certain: !transcriptionHasUncertainty(transcript),
+          certain: isDailyLunch(transcript, source.date) && !transcriptionHasUncertainty(transcript),
           agreesWithExtraction: compareTranscriptData(transcript, extracted).approved,
           agreesWithVerification: compareTranscriptData(transcript, verificationTranscript).approved,
         }
@@ -288,6 +323,8 @@ export function createMenuImporter(options: MenuImporterOptions) {
       )
       return 'dry-run'
     }
+    // A long retry sequence can outlive the source's Sofia service day.
+    if (source.date !== sofiaDate(now())) throw new Error('Menu expired during verification')
     const changed = await publishMenu(menu)
     process.stdout.write(changed ? `Published ${menu.date}\n` : `Menu ${menu.date} is unchanged\n`)
     return changed ? 'published' : 'unchanged'
@@ -371,7 +408,7 @@ export function createMenuImporter(options: MenuImporterOptions) {
       return 'skipped'
     }
 
-    const result = await facebookFetcher(
+    let result = await facebookFetcher(
       benchmarkReference
         ? {
             postId: benchmarkReference.source.postId,
@@ -388,31 +425,44 @@ export function createMenuImporter(options: MenuImporterOptions) {
       return 'no-menu-post'
     }
 
-    const { candidate, image, mimeType } = result
-    const candidateDate = sofiaDate(new Date(candidate.creationTime * 1_000))
-    // The newest Page image post being older than today is the same ordinary
-    // "no menu yet" case, not a broken importer. processImage still rejects a
-    // stale date, so this only decides whether the run is an alarm.
-    if (!benchmarkReference && candidateDate !== sofiaDate(now())) {
+    const date = sofiaDate(new Date(result.candidate.creationTime * 1_000))
+    if (!benchmarkReference && date !== sofiaDate(now())) {
       process.stdout.write(
-        `No Facebook menu post for ${sofiaDate(now())}; newest Page image post ${candidate.postId} is from ${candidateDate}\n`,
+        `No Facebook menu post for ${sofiaDate(now())}; newest Page image post ${result.candidate.postId} is from ${date}\n`,
       )
       return 'no-menu-post'
     }
 
-    return processImage({
-      image,
-      mimeType,
-      date: candidateDate,
-      sourcePostId: candidate.postId,
-      sourcePostUrl: candidate.postUrl,
-      publishedAt: new Date(candidate.creationTime * 1_000).toISOString(),
-      method: 'facebook',
-      benchmarkReference,
-    })
+    // Only a definite non-lunch classification can advance to an earlier
+    // same-day post. Disagreements, failed verification and benchmarks stop.
+    const alternatives = benchmarkReference ? [] : (result.alternatives ?? [])
+      .filter((post) => sofiaDate(new Date(post.creationTime * 1_000)) === date)
+    const session = createProductionGeminiSession()
+    for (;;) {
+      const { candidate, image, mimeType } = result
+      const outcome = await processImage({
+        image,
+        mimeType,
+        date,
+        sourcePostId: candidate.postId,
+        sourcePostUrl: candidate.postUrl,
+        publishedAt: new Date(candidate.creationTime * 1_000).toISOString(),
+        method: 'facebook',
+        benchmarkReference,
+      }, session, alternatives.length > 0)
+      if (outcome !== 'no-menu-post') return outcome
+      const next = alternatives.shift()
+      if (!next) return outcome
+      // Only a trusted historical benchmark may use permalink metadata.
+      result = await facebookFetcher({ postId: next.postId })
+      if (result.status !== 'ready' || result.candidate.postId !== next.postId
+        || result.candidate.creationTime !== next.creationTime) {
+        throw new Error('Facebook post changed during menu selection')
+      }
+    }
   }
 
-  async function runManual(fileArgument?: string): Promise<'published' | 'unchanged' | 'dry-run'> {
+  async function runManual(fileArgument?: string): Promise<'no-menu-post' | 'published' | 'unchanged' | 'dry-run'> {
     if (!fileArgument) {
       throw new Error('Usage: npm run import:manual -- manual-inbox/YYYY-MM-DD.png')
     }

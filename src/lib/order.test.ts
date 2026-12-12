@@ -24,6 +24,7 @@ describe('order calculations', () => {
   it('adds one box per portion of soup, main, and grill dishes only, regardless of category case', () => {
     const menu = structuredClone(menuFixture)
     menu.categories[0].name = 'СУПИ'
+    menu.categories[1].name = ' ОСНОВНИ  ЯСТИЯ '
     menu.categories.push(
       { id: 'grill', name: ' СКАРА ', items: [{ id: 'kebab', name: 'Кебапче', priceCents: 120 }] },
       { id: 'salads', name: 'САЛАТИ', items: [{ id: 'salad', name: 'Шопска салата', priceCents: 400 }] },

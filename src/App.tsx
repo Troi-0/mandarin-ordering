@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import currentPublicationData from '../data/current-menu.json'
 import { loadDevelopmentMenu } from './lib/development-menu.ts'
 import {
@@ -171,17 +171,24 @@ function PendingMenu() {
   )
 }
 
-function UnavailableMenu() {
-  if (isSofiaWeekend(sofiaDate())) return <ClosedDay />
-  return isMenuOverdue() ? <MissingMenu /> : <PendingMenu />
+interface MenuProps {
+  menu: Menu
+  onExpired?: () => void
 }
 
-export function MenuApp({ menu }: { menu: Menu }) {
+export function MenuApp({ menu, onExpired }: MenuProps) {
   // Reconcile the saved draft again if a corrected publication replaces this menu.
-  return <MenuContent key={JSON.stringify([menu.date, menu.categories])} menu={menu} />
+  return <MenuContent key={JSON.stringify([menu.date, menu.categories])} menu={menu} onExpired={onExpired} />
 }
 
-function MenuContent({ menu }: { menu: Menu }) {
+function MenuContent({ menu, onExpired }: MenuProps) {
+  // A suspended tab can receive a click before its overdue timer runs.
+  function expired() {
+    if (!onExpired || isTodayInSofia(menu.date)) return false
+    onExpired()
+    return true
+  }
+
   const [initialDraft] = useState(() => loadDraft(menu))
   const [initialName] = useState(() => loadNamePreference())
   const [quantities, setQuantities] = useState<Quantities>(initialDraft.draft?.quantities ?? {})
@@ -220,8 +227,10 @@ function MenuContent({ menu }: { menu: Menu }) {
   }, [menu, search])
 
   useEffect(() => {
+    // A render started before midnight may commit after another tab has saved today's basket.
+    if (onExpired && !isTodayInSofia(menu.date)) return
     setStorageAvailable(saveDraft({ date: menu.date, quantities, participantName, note }, menu))
-  }, [menu, note, participantName, quantities])
+  }, [menu, note, participantName, quantities, onExpired])
 
   useEffect(() => {
     function syncNamePreference(event: StorageEvent) {
@@ -247,6 +256,7 @@ function MenuContent({ menu }: { menu: Menu }) {
   }
 
   function changeRememberName(remember: boolean) {
+    if (expired()) return
     // Only a fresh checkbox action may create the preference.
     setRememberName(remember)
     setNameStorageAvailable(saveNamePreference(participantName, remember))
@@ -322,6 +332,7 @@ function MenuContent({ menu }: { menu: Menu }) {
   }
 
   function setQuantity(itemId: string, quantity: number) {
+    if (expired()) return
     clearCopyFeedback()
     setDraftAdjusted(false)
     setClearedDraft(null)
@@ -336,6 +347,7 @@ function MenuContent({ menu }: { menu: Menu }) {
   }
 
   function resetOrder() {
+    if (expired()) return
     setClearedDraft({ quantities, participantName, note })
     setQuantities({})
     if (!rememberName) setParticipantName('')
@@ -347,7 +359,7 @@ function MenuContent({ menu }: { menu: Menu }) {
   }
 
   function restoreOrder() {
-    if (!clearedDraft) return
+    if (!clearedDraft || expired()) return
     setQuantities(clearedDraft.quantities)
     changeParticipantName(clearedDraft.participantName)
     setNote(clearedDraft.note)
@@ -380,6 +392,7 @@ function MenuContent({ menu }: { menu: Menu }) {
   }
 
   function orderText(view: 'desktop' | 'mobile'): string | null {
+    if (expired()) return null
     const nameInput = document.getElementById(`${view}-participant-name`)!
     const cleanName = participantName.trim()
     if (!cleanName) {
@@ -510,6 +523,7 @@ function MenuContent({ menu }: { menu: Menu }) {
             autoComplete="name"
             placeholder="Напр. Иван"
             onChange={(event) => {
+              if (expired()) return
               clearCopyFeedback()
               setClearedDraft(null)
               changeParticipantName(event.target.value)
@@ -530,6 +544,7 @@ function MenuContent({ menu }: { menu: Menu }) {
             maxLength={240}
             placeholder="Напр. без люто"
             onChange={(event) => {
+              if (expired()) return
               clearCopyFeedback()
               setClearedDraft(null)
               setNote(event.target.value)
@@ -743,8 +758,43 @@ function MenuContent({ menu }: { menu: Menu }) {
   )
 }
 
-export function App() {
-  const result = menuPublicationSchema.safeParse(currentPublicationData)
+function LiveMenu({ menu }: { menu: Menu | null }) {
+  const [day, setDay] = useState(sofiaDate)
+  const [overdue, setOverdue] = useState(isMenuOverdue)
+  const refresh = useCallback(() => {
+    const now = new Date()
+    setDay(sofiaDate(now))
+    setOverdue(isMenuOverdue(now))
+  }, [])
+
+  useEffect(() => {
+    let timer: number
+    function tick() {
+      refresh()
+      // Sofia midnight and the 11:00 cutoff are both on UTC hour boundaries.
+      timer = window.setTimeout(tick, 3_600_000 - Date.now() % 3_600_000)
+    }
+    tick()
+    window.addEventListener('focus', refresh)
+    window.addEventListener('pageshow', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('focus', refresh)
+      window.removeEventListener('pageshow', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [refresh])
+
+  if (menu?.date !== day) {
+    if (isSofiaWeekend(day)) return <ClosedDay />
+    return overdue ? <MissingMenu /> : <PendingMenu />
+  }
+  return <MenuApp menu={menu} onExpired={refresh} />
+}
+
+export function App({ publication = currentPublicationData }: { publication?: unknown }) {
+  const result = menuPublicationSchema.safeParse(publication)
   if (import.meta.env.DEV) {
     const menu = loadDevelopmentMenu(result.success && result.data.status === 'ready' ? result.data.menu : null)
     if (menu) return <>
@@ -754,8 +804,5 @@ export function App() {
       <MenuApp menu={menu} />
     </>
   }
-  if (!result.success || result.data.status !== 'ready' || !isTodayInSofia(result.data.menu.date)) {
-    return <UnavailableMenu />
-  }
-  return <MenuApp menu={result.data.menu} />
+  return <LiveMenu menu={result.success && result.data.status === 'ready' ? result.data.menu : null} />
 }

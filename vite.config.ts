@@ -8,7 +8,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     // The scheduler is a separate package with its own workerd test pool.
-    exclude: [...configDefaults.exclude, 'workers/**'],
+    exclude: [...configDefaults.exclude, 'workers/**', '**/.claude/worktrees/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json-summary'],

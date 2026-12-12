@@ -13,7 +13,7 @@ import {
   type GeminiRequestPolicy,
   type Verification,
 } from './lib/gemini.ts'
-import { referenceTranscript } from './lib/import-flow.ts'
+import { isDailyLunch, referenceTranscript } from './lib/import-flow.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const reportPath = path.resolve(
@@ -68,6 +68,7 @@ interface BenchmarkResult {
     extractionVsVerification: Verification
     extractionNameDifferences: NameDifference[]
     verificationNameDifferences: NameDifference[]
+    dailyLunchConfirmed: boolean
     passedSafetyGate: boolean
   }
 }
@@ -193,7 +194,10 @@ for (const config of configs) {
         extraction.transcript,
         blindVerification.transcript,
       )
+      const dailyLunchConfirmed = isDailyLunch(extraction.transcript, reference.date)
+        && isDailyLunch(blindVerification.transcript, reference.date)
       result.checks = {
+        dailyLunchConfirmed,
         extractionVsHuman,
         verificationVsHuman,
         extractionVsVerification,
@@ -202,7 +206,8 @@ for (const config of configs) {
           blindVerification.transcript,
           humanTranscript,
         ),
-        passedSafetyGate: extractionVsHuman.approved
+        passedSafetyGate: dailyLunchConfirmed
+          && extractionVsHuman.approved
           && verificationVsHuman.approved
           && extractionVsVerification.approved,
       }

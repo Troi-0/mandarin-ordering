@@ -260,9 +260,19 @@ interface FacebookFeedInspection {
   unusableMediaStories: number
 }
 
+// Ignore explicit special offers before spending quota on the photo. Never
+// match against unrelated comments, neighboring stories or image alt text.
+function specialOffer(record: JsonRecord): boolean {
+  if (!isRecord(record.message) || typeof record.message.text !== 'string') return false
+  const caption = record.message.text.toLocaleLowerCase('bg-BG').replace(/\s+/gu, ' ')
+  return /бъдни вечер|празничн[аои] (?:меню|вечеря|оферти)|кетъринг|предварителни поръчки|промоционално меню/u.test(caption)
+    || /поръчки.{0,60}до .{0,30}\d{1,2}[./]\d{1,2}[./]\d{2,4}/u.test(caption)
+}
+
 export function inspectFacebookFeed(jsonScripts: readonly string[]): FacebookFeedInspection {
   const candidates = new Map<string, FacebookStoryCandidate>()
   const ambiguousPostIds = new Set<string>()
+  const excludedPostIds = new Set<string>()
   const pageStoryIds = new Set<string>()
   const unusableMediaIds = new Set<string>()
 
@@ -275,6 +285,11 @@ export function inspectFacebookFeed(jsonScripts: readonly string[]): FacebookFee
     }
 
     for (const record of recordsIn(parsed)) {
+      // Facebook can split the caption and timestamp across two records.
+      // Only a matching Page author and post ID can veto a photo.
+      if (typeof record.post_id === 'string' && specialOffer(record) && directAuthorIds(record).includes(PAGE_ID)) {
+        excludedPostIds.add(record.post_id)
+      }
       if (isPageStory(record)) {
         const postId = record.post_id as string
         pageStoryIds.add(postId)
@@ -302,6 +317,11 @@ export function inspectFacebookFeed(jsonScripts: readonly string[]): FacebookFee
   }
 
   for (const postId of ambiguousPostIds) unusableMediaIds.add(postId)
+  // Duplicate records for one story may omit its caption.
+  for (const postId of excludedPostIds) {
+    candidates.delete(postId)
+    unusableMediaIds.delete(postId)
+  }
 
   return {
     candidates: [...candidates.values()].sort((a, b) => b.creationTime - a.creationTime),
@@ -386,7 +406,13 @@ export function selectFacebookCandidate(
 }
 
 type FacebookMenuResult =
-  | { status: 'ready'; candidate: FacebookStoryCandidate; image: Uint8Array; mimeType: string }
+  | {
+      status: 'ready'
+      candidate: FacebookStoryCandidate
+      image: Uint8Array
+      mimeType: string
+      alternatives?: Array<{ postId: string; creationTime: number }>
+    }
   | { status: 'no-menu-post'; detail: string }
 
 export async function fetchFacebookMenu(target?: FacebookPostTarget): Promise<FacebookMenuResult> {
@@ -413,7 +439,7 @@ export async function fetchFacebookMenu(target?: FacebookPostTarget): Promise<Fa
     // Explicitly targeted historical benchmarks are dry-run only. Facebook's
     // feed rotates older records out, so use same-document Open Graph metadata
     // from the exact permalink when a trusted reference supplies the timestamp.
-    if (!candidate && target) {
+    if (!candidate && target?.creationTime) {
       candidate = await targetedPermalinkCandidate(page, target)
     }
     if (!candidate) {
@@ -440,9 +466,14 @@ export async function fetchFacebookMenu(target?: FacebookPostTarget): Promise<Fa
       }
       return {
         status: 'no-menu-post',
-        detail: `read ${inspection.pageStories} Page post(s), none carrying a menu image (${evidence})`,
+        detail: `read ${inspection.pageStories} Page post(s), none carrying an eligible menu image (${evidence})`,
       }
     }
+
+    // Keep only identifiers from this feed snapshot. A later lookup must find
+    // its own Page-authored attachment and timestamp, never reuse this image.
+    const alternatives = target ? [] : inspection.candidates.slice(1)
+      .map(({ postId, creationTime }) => ({ postId, creationTime }))
 
     async function downloadImage(imageUrl: string, referer: string) {
       const response = await context.request.get(imageUrl, {
@@ -468,7 +499,7 @@ export async function fetchFacebookMenu(target?: FacebookPostTarget): Promise<Fa
           `Facebook image: ${feedLarger.width}x${feedLarger.height} feed photo variant ` +
           `(preview ${candidate.imageWidth}x${candidate.imageHeight}, ${downloaded.image.byteLength} bytes)\n`,
         )
-        return { status: 'ready', candidate, ...downloaded }
+        return { status: 'ready', candidate, alternatives, ...downloaded }
       } catch {
         process.stdout.write('Facebook larger feed photo CDN download failed; trying photo viewer\n')
       }
@@ -501,7 +532,7 @@ export async function fetchFacebookMenu(target?: FacebookPostTarget): Promise<Fa
                 `Facebook image: ${larger.width}x${larger.height} photo viewer variant ` +
                 `(feed ${candidate.imageWidth}x${candidate.imageHeight}, ${downloaded.image.byteLength} bytes)\n`,
               )
-              return { status: 'ready', candidate, ...downloaded }
+              return { status: 'ready', candidate, alternatives, ...downloaded }
             } catch {
               viewerIssue = 'larger CDN download failed'
             }
@@ -529,7 +560,7 @@ export async function fetchFacebookMenu(target?: FacebookPostTarget): Promise<Fa
     process.stdout.write(
       `Facebook image: ${feedDimensions} feed variant (${downloaded.image.byteLength} bytes)\n`,
     )
-    return { status: 'ready', candidate, ...downloaded }
+    return { status: 'ready', candidate, alternatives, ...downloaded }
   } finally {
     await browser.close()
   }
