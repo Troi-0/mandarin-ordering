@@ -12,6 +12,8 @@ async function approvedTranscript(): Promise<ExtractedMenu> {
   return extractedMenuSchema.parse({
     uncertain: false,
     uncertaintyNotes: [],
+    menuKind: 'daily-lunch',
+    heading: 'ОБЕДНО МЕНЮ',
     categories: source.categories.map((category) => ({
       name: category.name,
       items: category.items.map((item) => ({

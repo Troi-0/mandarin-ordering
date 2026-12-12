@@ -4,7 +4,7 @@ export type Quantities = Record<string, number>
 
 export const BOX_FEE_CENTS = 10
 // The restaurant charges for takeaway boxes on top of these categories' published prices.
-const BOXED_CATEGORY_NAMES = new Set(['супи', 'основни', 'скара'])
+const BOXED_CATEGORY_NAMES = new Set(['супи', 'основни', 'основни ястия', 'скара'])
 
 interface OrderLine {
   itemId: string
@@ -45,7 +45,7 @@ export function clampQuantity(value: number): number {
 }
 
 function needsBox(categoryName: string): boolean {
-  return BOXED_CATEGORY_NAMES.has(categoryName.trim().toLocaleLowerCase('bg-BG'))
+  return BOXED_CATEGORY_NAMES.has(categoryName.trim().replace(/\s+/gu, ' ').toLocaleLowerCase('bg-BG'))
 }
 
 export function createOrderLines(menu: Menu, quantities: Quantities): OrderLine[] {

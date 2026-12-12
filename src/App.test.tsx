@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import currentPublicationData from '../data/current-menu.json'
 import { nextWorkingSofiaDate } from './lib/date.ts'
 import { FAVORITES_KEY, favoriteNameKey } from './lib/favorites.ts'
 import { menuFixture } from './test/menu-fixture.ts'
@@ -359,15 +358,96 @@ describe('interactive menu', () => {
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining(`1 × ${dish}`))
   })
 
+  const ready = { status: 'ready', menu: menuFixture }
+
+  it.each([
+    ['2026-08-24', '20:59:59'],
+    ['2026-12-10', '21:59:59'],
+    ['2026-03-29', '20:59:59'],
+    ['2026-10-25', '21:59:59'],
+  ])('retires the active lunch at exactly Sofia midnight after %s', (date, time) => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(date + 'T' + time + 'Z'))
+    render(<App publication={{ status: 'ready', menu: { ...menuFixture, date } }} />)
+    act(() => vi.advanceTimersByTime(999))
+    expect(screen.getByRole('searchbox')).toBeInTheDocument()
+    act(() => vi.advanceTimersByTime(1))
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+  })
+
+  it.each(['not-posted', 'not-imported', 'import-failed'])('handles %s across the cutoff without a reload', (reason) => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-10T08:59:59Z'))
+    render(<App publication={{ status: 'unavailable', reason }} />)
+    expect(screen.getByRole('heading', { name: 'Днешното меню все още не е налично' })).toBeInTheDocument()
+    act(() => vi.advanceTimersByTime(1000))
+    expect(screen.getByRole('heading', { name: 'Все още няма меню за днес' })).toBeInTheDocument()
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+  })
+
+  it('reconciles a corrected live publication when a selected dish is withdrawn', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(menuFixture.date + 'T09:00:00Z'))
+    const view = render(<App publication={ready} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Добави Пилешка супа' }))
+    const corrected = structuredClone(menuFixture)
+    corrected.categories[0].items[0].id = 'replacement'
+    view.rerender(<App publication={{ status: 'ready', menu: corrected }} />)
+    expect(screen.getByText(/Менюто или запазеният избор е променен/)).toBeInTheDocument()
+    expect(screen.getByText('Добави нещо вкусно от менюто.')).toBeInTheDocument()
+  })
+
+  it.each(['copy', 'share', 'quantity', 'focus', 'pageshow', 'visibility'])(
+    'blocks a stale %s action before a suspended timer fires', (action) => {
+      vi.useFakeTimers()
+      const date = menuFixture.date
+      vi.setSystemTime(new Date(date + 'T12:00:00Z'))
+      const share = installSharing()
+      const copy = installClipboard()
+      render(<App publication={ready} />)
+      const add = screen.getAllByRole('button', { name: /^Добави / })[0]
+      fireEvent.click(add)
+      fireEvent.change(screen.getByLabelText(/Твоето име/), { target: { value: 'Иван' } })
+      vi.setSystemTime(new Date(nextWorkingSofiaDate(date) + 'T06:00:00Z'))
+      if (action === 'copy') fireEvent.click(screen.getByRole('button', { name: 'Копирай избора' }))
+      if (action === 'share') fireEvent.click(screen.getByRole('button', { name: 'Сподели избора' }))
+      if (action === 'quantity') fireEvent.click(add)
+      if (action === 'visibility') fireEvent(document, new Event('visibilitychange'))
+      if (action === 'focus' || action === 'pageshow') fireEvent(window, new Event(action))
+      expect(copy).not.toHaveBeenCalled()
+      expect(share).not.toHaveBeenCalled()
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+    },
+  )
+
+  it.each(['clear', 'undo', 'name', 'note'])('protects another tab’s new draft from stale %s', (action) => {
+    vi.useFakeTimers()
+    const date = menuFixture.date
+    vi.setSystemTime(new Date(date + 'T12:00:00Z'))
+    render(<App publication={ready} />)
+    fireEvent.click(screen.getAllByRole('button', { name: /^Добави / })[0])
+    if (action === 'undo') fireEvent.click(screen.getByRole('button', { name: 'Изчисти' }))
+    const tomorrow = nextWorkingSofiaDate(date)
+    vi.setSystemTime(new Date(tomorrow + 'T06:00:00Z'))
+    const key = 'mandarin-order-draft-v1'
+    const fresh = JSON.stringify({ date: tomorrow, participantName: 'Мария', quantities: {} })
+    localStorage.setItem(key, fresh)
+    if (action === 'clear') fireEvent.click(screen.getByRole('button', { name: 'Изчисти' }))
+    if (action === 'undo') fireEvent.click(screen.getByRole('button', { name: 'Върни избора' }))
+    if (action === 'name') fireEvent.change(screen.getByLabelText(/Твоето име/), { target: { value: 'Иван' } })
+    if (action === 'note') fireEvent.change(screen.getByLabelText(/Бележка/), { target: { value: 'Без сол' } })
+    expect(localStorage.getItem(key)).toBe(fresh)
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+  })
+
   it('fails closed on a working day when the embedded publication date is not today in Sofia', () => {
-    if (currentPublicationData.status !== 'ready') throw new Error('Expected a ready test publication')
-    const [year, month, day] = nextWorkingSofiaDate(currentPublicationData.menu.date).split('-').map(Number)
+    const [year, month, day] = nextWorkingSofiaDate(menuFixture.date).split('-').map(Number)
     vi.useFakeTimers()
     // 06:00Z is a Sofia morning on that date, so this asserts the pending screen
     // rather than the overdue one.
     vi.setSystemTime(new Date(Date.UTC(year, month - 1, day, 6)))
 
-    render(<App />)
+    render(<App publication={ready} />)
 
     expect(screen.getByRole('heading', { name: 'Днешното меню все още не е налично' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Добави/ })).not.toBeInTheDocument()
@@ -381,7 +461,7 @@ describe('interactive menu', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(Date.UTC(year, month - 1, day, 12)))
 
-    render(<App />)
+    render(<App publication={ready} />)
 
     expect(screen.getByRole('heading', { name: 'Днес ресторантът почива' })).toBeInTheDocument()
     expect(screen.getByText(/не предлага обедно меню/)).toBeInTheDocument()
@@ -394,13 +474,13 @@ describe('interactive menu', () => {
     // 2026-09-14 is the Monday the restaurant reopens; 07:00Z is 10:00 Sofia.
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-09-14T07:00:00Z'))
-    const early = render(<App />)
+    const early = render(<App publication={ready} />)
 
     expect(screen.getByRole('heading', { name: 'Днешното меню все още не е налично' })).toBeInTheDocument()
     early.unmount()
 
     vi.setSystemTime(new Date('2026-09-14T08:00:00Z'))
-    render(<App />)
+    render(<App publication={ready} />)
 
     expect(screen.getByRole('heading', { name: 'Все още няма меню за днес' })).toBeInTheDocument()
     expect(screen.getByText(/може да е затворен или още да не е публикувал/)).toBeInTheDocument()
@@ -417,7 +497,7 @@ describe('interactive menu', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-09-12T12:00:00Z'))
 
-    render(<App />)
+    render(<App publication={ready} />)
 
     expect(screen.getByRole('heading', { name: 'Днес ресторантът почива' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Все още няма меню за днес' })).not.toBeInTheDocument()

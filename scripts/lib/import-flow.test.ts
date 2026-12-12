@@ -9,7 +9,7 @@ import {
   type Menu,
 } from '../../src/lib/menu-schema.ts'
 import { compareTranscriptions, extractedMenuSchema, GeminiHttpError, type ExtractedMenu } from './gemini.ts'
-import { createMenuImporter, referenceTranscript } from './import-flow.ts'
+import { createMenuImporter, isDailyLunch, referenceTranscript } from './import-flow.ts'
 import { imageSha256 } from './menu-build.ts'
 
 const NOW = new Date('2026-08-27T09:00:00Z')
@@ -89,8 +89,163 @@ describe('menu import orchestration', () => {
     expect(imageSha256(image)).toBe(sha256)
   })
 
+  it.each([
+    ['ОБЕДНО МЕНЮ 27.08.26г', true],
+    [' Обедно  меню за 27. 8. 2026 г. ', true],
+    ['ОБЕДНО МЕНЮ 27.08.25г', false],
+    ['ОБЕДНО МЕНЮ 27.08.26г - кетъринг', false],
+    ['', false],
+  ] as const)('checks the printed heading "%s" against the service date', async (heading, expected) => {
+    expect(isDailyLunch({ ...await approvedTranscript(), heading }, TODAY)).toBe(expected)
+  })
+
+  it('does not publish an import that crosses Sofia midnight while verifying', async () => {
+    const transcript = await approvedTranscript()
+    let time = NOW
+    const importer = createMenuImporter({
+      root: testRoot, dryRun: false, now: () => time,
+      fetchFacebook: async () => facebookResult(),
+      extract: async () => transcript,
+      verify: async () => {
+        time = new Date('2026-08-27T21:00:00Z')
+        return transcript
+      },
+    })
+    await expect(importer.runFacebook()).rejects.toThrow('expired during verification')
+    expect(await pathExists(path.join(testRoot, 'data/current-menu.json'))).toBe(false)
+  })
+
+  it.each([false, true])('finds an earlier lunch behind an uncaptioned promotion (dry run %s)', async (dryRun) => {
+    const offer = extractedMenuSchema.parse({
+      menuKind: 'other', heading: 'Кетъринг', uncertain: false, uncertaintyNotes: [], categories: [],
+    })
+    const lunch = await approvedTranscript()
+    const newer = facebookResult(TODAY_TIMESTAMP + 60, '222')
+    const older = facebookResult(TODAY_TIMESTAMP, '111')
+    const fetchFacebook = vi.fn(async (target?: { postId: string }) => {
+      if (target) return older
+      return { ...newer, alternatives: [{ postId: '111', creationTime: TODAY_TIMESTAMP }] }
+    })
+    const reportPath = path.join(testRoot, 'report.json')
+    const importer = createMenuImporter({
+      root: testRoot, dryRun, reportPath, now: () => NOW, fetchFacebook,
+      extract: vi.fn().mockResolvedValueOnce(offer).mockResolvedValueOnce(lunch),
+      verify: vi.fn().mockResolvedValueOnce(offer).mockResolvedValueOnce(lunch),
+    })
+    await expect(importer.runFacebook()).resolves.toBe(dryRun ? 'dry-run' : 'published')
+    expect(fetchFacebook).toHaveBeenNthCalledWith(2, { postId: '111' })
+    const current = path.join(testRoot, 'data/current-menu.json')
+    expect(await pathExists(current)).toBe(!dryRun)
+    const result = JSON.parse(await readFile(dryRun ? reportPath : current, 'utf8'))
+    expect(result.menu.source.postId).toBe('111')
+    expect(result.menu.source.publishedAt).toBe(new Date(TODAY_TIMESTAMP * 1000).toISOString())
+  })
+
+  it('never retries an older day or falls back past an ambiguous reading', async () => {
+    const other = extractedMenuSchema.parse({
+      menuKind: 'other', heading: 'Промоция', uncertain: false, uncertaintyNotes: [], categories: [],
+    })
+    const fetchFacebook = vi.fn(async () => ({
+      ...facebookResult(), alternatives: [{ postId: '111', creationTime: TODAY_TIMESTAMP - 86400 }],
+    }))
+    const importer = createMenuImporter({
+      root: testRoot, dryRun: false, now: () => NOW, fetchFacebook,
+      extract: async () => other, verify: async () => other,
+    })
+    await expect(importer.runFacebook()).resolves.toBe('no-menu-post')
+    expect(fetchFacebook).toHaveBeenCalledOnce()
+    fetchFacebook.mockResolvedValue({
+      ...facebookResult(), alternatives: [{ postId: '111', creationTime: TODAY_TIMESTAMP - 60 }],
+    })
+    const disputed = createMenuImporter({
+      root: testRoot, dryRun: false, now: () => NOW, fetchFacebook,
+      extract: async () => other, verify: approvedTranscript,
+    })
+    await expect(disputed.runFacebook()).rejects.toThrow('Daily lunch classification')
+    expect(fetchFacebook).toHaveBeenCalledTimes(2)
+    expect(await pathExists(path.join(testRoot, 'data/current-menu.json'))).toBe(false)
+  })
+
+  it.each(['changed-time', 'changed-id', 'missing', 'uncertain'])(
+    'stops without publishing when a same-day alternative is unsafe (%s)', async (scenario) => {
+      const offer = extractedMenuSchema.parse({
+        menuKind: 'other', heading: 'Кетъринг', uncertain: scenario === 'uncertain',
+        uncertaintyNotes: [], categories: [],
+      })
+      const fetchFacebook = vi.fn(async (target?: { postId: string }) => {
+        if (!target) return {
+          ...facebookResult(TODAY_TIMESTAMP + 60, '222'),
+          alternatives: [{ postId: '111', creationTime: TODAY_TIMESTAMP }],
+        }
+        if (scenario === 'missing') return { status: 'no-menu-post' as const, detail: 'post removed' }
+        return facebookResult(TODAY_TIMESTAMP + (scenario === 'changed-time' ? 1 : 0),
+          scenario === 'changed-id' ? '333' : '111')
+      })
+      const extract = vi.fn(async () => offer)
+      const importer = createMenuImporter({
+        root: testRoot, dryRun: false, now: () => NOW, fetchFacebook, extract, verify: async () => offer,
+      })
+      await expect(importer.runFacebook()).rejects.toThrow(scenario === 'uncertain'
+        ? 'Daily lunch classification' : 'Facebook post changed')
+      expect(extract).toHaveBeenCalledOnce()
+      expect(fetchFacebook).toHaveBeenCalledTimes(scenario === 'uncertain' ? 1 : 2)
+      expect(await pathExists(path.join(testRoot, 'data/current-menu.json'))).toBe(false)
+    },
+  )
+
+  it('skips a Christmas Eve offer even when both readings agree on every price', async () => {
+    const offer = extractedMenuSchema.parse({
+      ...await approvedTranscript(), menuKind: 'other', heading: 'Празнична вечеря за Бъдни вечер',
+    })
+    const importer = createMenuImporter({
+      root: testRoot, dryRun: false, now: () => NOW,
+      fetchFacebook: async () => facebookResult(),
+      extract: async () => offer, verify: async () => offer,
+    })
+    await expect(importer.runFacebook()).resolves.toBe('no-menu-post')
+    expect(await pathExists(path.join(testRoot, 'data/current-menu.json'))).toBe(false)
+    expect(await pathExists(path.join(testRoot, 'data/menus', TODAY + '.json'))).toBe(false)
+  })
+
+  it.each([
+    ['daily-lunch', 'Празнична вечеря за Бъдни вечер'],
+    ['daily-lunch', 'Обедно меню 28.08.26г.'],
+    ['daily-lunch', 'Обедно меню за предварителни поръчки'],
+    ['other', 'Кетъринг'],
+    ['other', 'Промоционално меню'],
+    ['unclear', ''],
+  ] as const)('blocks a conflicting %s reading with title "%s" before focused consensus', async (menuKind, heading) => {
+    const transcript = await approvedTranscript()
+    const resolve = vi.fn(async () => transcript)
+    const importer = createMenuImporter({
+      root: testRoot, dryRun: false, now: () => NOW,
+      fetchFacebook: async () => facebookResult(),
+      extract: async () => transcript, verify: async () => ({ ...transcript, menuKind, heading }), resolve,
+    })
+    await expect(importer.runFacebook()).rejects.toThrow('Daily lunch classification')
+    expect(resolve).not.toHaveBeenCalled()
+    expect(await pathExists(path.join(testRoot, 'data/current-menu.json'))).toBe(false)
+    const draft = JSON.parse(await readFile(path.join(testRoot, 'data/review', TODAY + '.json'), 'utf8'))
+    expect(draft.verification.issues[0].field).toBe('menuKind')
+  })
+
+  it('never resolves a disputed price using a non-lunch reading', async () => {
+    const transcript = await approvedTranscript()
+    const disputed = structuredClone(transcript)
+    disputed.categories[0].items[0].priceCents++
+    const importer = createMenuImporter({
+      root: testRoot, dryRun: false, now: () => NOW,
+      fetchFacebook: async () => facebookResult(),
+      extract: async () => transcript, verify: async () => disputed,
+      resolve: async () => ({ ...transcript, menuKind: 'other' }),
+    })
+    await expect(importer.runFacebook()).rejects.toThrow('manual review')
+    expect(await pathExists(path.join(testRoot, 'data/current-menu.json'))).toBe(false)
+  })
+
   it('publishes approved Facebook data to identical current and archive menus', async () => {
     const transcript = await approvedTranscript()
+    transcript.heading = 'ОБЕДНО МЕНЮ 27.08.26г'
     const fetchFacebook = vi.fn(async () => facebookResult())
     const importer = createMenuImporter({
       root: testRoot,

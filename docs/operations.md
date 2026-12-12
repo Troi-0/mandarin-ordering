@@ -50,18 +50,22 @@ When available, the larger image goes to both Gemini passes; otherwise the
 attachment's display image remains the fallback. The importer logs the chosen
 variant's reported dimensions and downloaded byte count. Facebook may still
 resize these images relative to the file originally uploaded.
-It sorts those records by embedded creation time, rejects anything not dated
-today in Sofia, then runs two independent image transcriptions. The second pass
-is blind: it never receives the first pass. Code matches categories by normalized
+The importer matches special-offer captions by Page author and post ID, even
+when Facebook supplies the caption and timestamp in separate records. It selects
+the newest remaining photo and checks its Sofia publication date. Both independent
+image readings must identify an ordinary daily lunch headed “Обедно меню”.
+A printed date must match the service day. An ambiguous classification goes
+to review without a third pass. Manual imports use the same image checks.
+The second reading never receives the first. Code matches categories by normalized
 Bulgarian name regardless of returned category order, then rejects uncertainty
 and every item-count, portion, or integer-cent price disagreement. Item-name
 spelling and whitespace differences are non-blocking; the extraction name is
 displayed and both raw transcripts remain available in dry-run reports.
 
-When those full-image passes do not approve, the importer makes one final
-focused close inspection of the downloaded pixels, with explicit attention to
-leading price digits and text crossing decorative artwork. It publishes only if
-that focused transcript contains no uncertainty and exactly matches one of the
+When both readings identify lunch but disagree on the transcription or flag
+uncertainty, the importer makes one final focused inspection of the pixels,
+paying attention to leading price digits and text crossing decorative artwork.
+It publishes only if that transcript is certain and exactly matches one of the
 two earlier transcripts on categories, item counts, portions, and every price.
 It does not average, infer, or merge conflicting values. A failed, uncertain, or
 third distinct result remains rejected and all available evidence is saved for
@@ -403,8 +407,9 @@ publish menu data, and never changes the scheduled production configuration.
 The uploaded `gemini-benchmark-<run id>` report retains both raw transcripts,
 elapsed time, human-reference comparisons for both passes, the existing blind
 cross-check, and exact item-name differences. A configuration passes the safety
-gate only when both independent passes have no uncertainty and agree with each
-other and the human reference on every category/item count, portion, and price.
+gate only when both readings confirm lunch for the fixture date, have no
+uncertainty and agree with each other and the human reference on every
+category and item count, portion, and price.
 Use the observed safety result first, then name accuracy and latency, before
 changing the pinned production configuration.
 
@@ -469,7 +474,15 @@ summary. Keeping those runs green is what makes a red run mean something.
 
 The outcome is chosen from what the feed actually contained:
 
-- Page-authored story records were read and none carries a menu image, or the
+- The importer filters explicit special-offer captions before image analysis.
+  Only two certain non-lunch readings allow it to try an earlier eligible
+  photo from the same Sofia day. It rechecks each post ID and timestamp in
+  the feed, stopping on a missing or changed record. Both live and dry runs
+  use the original list of candidates and retain any Gemini model fallback.
+  If every eligible photo is a confirmed non-lunch offer, live runs return
+  `no-menu-post` and dry runs record the final rejection for review.
+  A targeted benchmark examines only its requested post.
+- Page-authored story records were read and none carries an eligible menu image, or the
   newest image post is not from today in Sofia: `no-menu-post`, run stays green.
 - No Page-authored story record was read at all: the feed is unreadable, so the
   run fails. Facebook markup changes, blocks, and empty responses land here.

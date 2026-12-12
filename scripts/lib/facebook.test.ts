@@ -52,6 +52,19 @@ function feed(...nodes: unknown[]): string {
 }
 
 describe('Facebook embedded post parsing', () => {
+  it.each([
+    'Поръчки ще се приемат до 15 часа на 21.12.2026г и ще се издават до 16 часа на 23.12.2026г',
+    'Празнична вечеря за Бъдни вечер', 'Предварителни поръчки', 'Кетъринг', 'Промоционално меню',
+  ])('excludes all copies of an offer and keeps a separate lunch post for %s', (text) => {
+    const offer = story('222', 200)
+    const lunch = { ...story('111', 100), message: { text: 'Обедно меню. Поръчки до 11:30' } }
+    const caption = { post_id: offer.post_id, actors: [{ id: PAGE_ID }], message: { text } }
+    const unrelated = { post_id: lunch.post_id, actors: [{ id: '999' }], message: { text } }
+    const result = inspectFacebookFeed([feed(offer, lunch, caption, unrelated)])
+    expect(result.candidates.map((candidate) => candidate.postId)).toEqual(['111'])
+    expect(result.unusableMediaStories).toBe(0)
+  })
+
   it('sorts same-record candidates by creation timestamp, so an older pinned post cannot win', () => {
     const result = candidatesFromScripts([
       feed(story('111', 100), story('222', 200)),
